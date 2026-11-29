@@ -188,6 +188,25 @@ describe('billing', () => {
     } finally { delete env.STATS_KEY }
   })
 
+  it('funnel per ad: first-touch utm tags group the steps; click ids and junk are dropped', async () => {
+    const a = await issueToken(SECRET), b = await issueToken(SECRET), c = await issueToken(SECRET)
+    const ad = { source: 'ig', campaign: 'bf_wide', content: 'vid_checkin_2', hook: 'checkin', fbclid: 'nope' }
+    await call(a, '/api/evt', 'POST', { name: 'welcome', att: ad })
+    await call(a, '/api/evt', 'POST', { name: 'plan_built', att: { campaign: 'later_campaign' } }) // first touch wins
+    await call(b, '/api/evt', 'POST', { name: 'welcome', att: { ...ad, content: 'vid_camera_1' } })
+    await call(c, '/api/evt', 'POST', { name: 'welcome', att: { campaign: '<script>alert(1)</script>' } })
+    env.STATS_KEY = 'stats-key-123'
+    try {
+      const r = await call(null, '/api/stats?days=7', 'GET', undefined, { 'x-stats-key': 'stats-key-123' })
+      const row = r.byAd.find(x => x.content === 'vid_checkin_2')
+      expect(row).toMatchObject({ source: 'ig', campaign: 'bf_wide', steps: { welcome: 1, plan_built: 1 } })
+      expect(r.byAd.find(x => x.content === 'vid_camera_1').steps.welcome).toBe(1)
+      expect(r.byAd.some(x => x.campaign === 'later_campaign')).toBe(false)
+      expect(JSON.stringify(r.byAd)).not.toContain('<')
+      expect(JSON.stringify(r.byAd)).not.toContain('nope')
+    } finally { delete env.STATS_KEY }
+  })
+
   it('free devices get 5 Beet messages a day, PRO gets more', async () => {
     const tok = await signedIn('chat@example.com')
     const ask = () => call(tok, '/api/chat', 'POST', { messages: [{ role: 'user', text: 'hi' }] })

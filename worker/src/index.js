@@ -25,7 +25,7 @@ import { reviewProgram } from './review.js'
 import { getMail, setMail, unsubscribe, unsubToken, runMail } from './mailrem.js'
 import { authConfig, ensureAuthSchema, accountOf, startEmail, verifyEmail, verifyGoogle, verifyApple, signIn, signOut, deleteUser, cleanEmail } from './auth.js'
 import { cleanPrefs, cleanEvents, validTz, nextDue, message, eventMessage, localDay, localHour, overdueClients, digestMessage } from './reminders.js'
-import { track, report, pruneStats } from './stats.js'
+import { track, report, pruneStats, attribute } from './stats.js'
 import { billingOn, billingConfig, ensureBillingSchema, entitlement, checkout, portal, startTrial, verifyStripe, stripeEvent, revenuecatEvent, cancelBilling, FREE, PRO } from './billing.js'
 
 import { serveMedia, mediaRoutes, deleteClips } from './media.js'
@@ -141,6 +141,7 @@ export default {
         if (!env.DB) return json({ ok: false }, 200, cors)
         if (!(await underLimit(env, `evt:${device.id}`, 80))) return json({ ok: false }, 200, cors)
         const b = await req.json().catch(() => ({}))
+        if (b?.att) await attribute(env.DB, device.id, b.att).catch(() => {})
         return json({ ok: await track(env.DB, String(b?.name || ''), device.id).catch(() => false) }, 200, cors)
       }
 

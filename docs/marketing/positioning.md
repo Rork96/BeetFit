@@ -74,3 +74,12 @@ Free to start, no card. PRO adds weekly check-ins, more photo estimates and more
 - RevenueCat, subscription churn reasons: https://www.revenuecat.com/blog/growth/subscription-app-churn-reasons-how-to-fix
 - Sahha, health app retention (vendor; secondary figures): https://sahha.ai/blog/health-app-churn-retention/
 - Nutrola, why people leave their first calorie app (vendor, self-reported): https://nutrola.app/en/blog/120k-first-app-churn-90-day-data-report-2026
+
+## Ad links (which ad pays)
+Every ad points to the app with its angle and utm tags:
+`https://beetfit.wealthifai.xyz/?hook=checkin&utm_source=ig&utm_medium=paid&utm_campaign=<campaign>&utm_content=<creative>`
+
+- `hook` picks the first screen's headline: `checkin` ("Eating less. Scale won't move?"), `camera` ("The camera counts. You lift."), `plan` ("A plan for your days and your kit."), `food` ("Type “egg”. Done."). Without it the usual welcome shows.
+- One `utm_content` per creative (`vid_checkin_v1`, `vid_checkin_v2`, …) so each version is measured on its own.
+- First touch only, campaign labels only: click IDs (fbclid, gclid) are never read. Privacy policy section 3 says so.
+- Read it: `curl -s -H "x-stats-key: <key>" "https://beetfit.wealthifai.xyz/api/stats?days=14"` → `byAd`: per source/campaign/creative, distinct people at welcome → plan_built → trial_start → log_day → … → paid (paid is traced from the account back to its devices).

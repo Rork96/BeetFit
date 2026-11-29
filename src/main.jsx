@@ -5,8 +5,10 @@ import './styles.css'
 import './tap.css'
 import { applyMotionLevel } from './lib/motion.js'
 import './lib/install.js' // catches beforeinstallprompt early
+import { captureAttribution } from './lib/attribution.js'
 import { bindNativeBack, isNative } from './lib/platform.js'
 
+captureAttribution() // before App rewrites the URL
 applyMotionLevel()
 bindNativeBack()
 if (isNative()) document.documentElement.classList.add('native')

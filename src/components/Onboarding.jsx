@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import BeetMascot from './BeetMascot.jsx'
 import Ic from './Icons.jsx'
 import { TourButton } from './Tour.jsx'
+import { adHook } from '../lib/attribution.js'
 import './tour.css'
 import { MacroRing, MacroChips } from './Nutri.jsx'
 import { macros, bmr, tdee, bmi, MIN_AGE, minTargetKg, targetNote, maxRate, eta, realRate } from '../lib/calories.js'
@@ -222,6 +223,14 @@ export default function Onboarding({ onDone, onRestore, account }) {
   )
 }
 
+// Ads link to /?hook=<angle>&utm_…: the first screen opens on the same promise the ad made.
+const HOOK_COPY = {
+  checkin: { h: <>Eating less.<br />Scale won’t<br />move?</>, s: 'BeetFit measures what you really burn from your log and your scale, then fixes your calories every week.' },
+  camera: { h: <>The camera<br />counts.<br />You lift.</>, s: 'Reps and form, counted on your phone. Video is never uploaded.' },
+  plan: { h: <>A plan for<br />your days and<br />your kit.</>, s: 'Home with no kit, a pair of dumbbells or a full gym. Built in 2 minutes.' },
+  food: { h: <>Type “egg”.<br />Done.</>, s: 'Everyday foods with real portions, even offline. Photo and barcode for the rest.' }
+}
+
 function Welcome({ onStart, onRestore, account }) {
   const [open, setOpen] = useState(null) // null | 'sync' | 'coach'
   const [linkCode, setLinkCode] = useState(false)
@@ -267,6 +276,7 @@ function Welcome({ onStart, onRestore, account }) {
     )
   }
 
+  const hook = HOOK_COPY[adHook()] || null
   return (
     <div className="ob-welcome">
       <div className="ob-logo"><span /><b>BeetFit</b></div>
@@ -279,7 +289,7 @@ function Welcome({ onStart, onRestore, account }) {
           <span className="ob-orbit o4"><Ic n="train" className="solid" /></span>
           <BeetMascot size={150} mood="happy" bubble="right" lines={['Hi, I’m Beet.', 'Two minutes. Promise.', 'Tap “Build my plan”.']} />
         </div>
-        <h1>Your week,<br />planned. Then<br />watched.</h1>
+        {hook ? <><h1>{hook.h}</h1><p className="ob-hook">{hook.s}</p></> : <h1>Your week,<br />planned. Then<br />watched.</h1>}
         <ul className="ob-feats">
           <li><span><Ic n="flame" className="solid" /></span>Calories that adjust to you</li>
           <li><span><Ic n="train" className="solid" /></span>A plan for your kit and days</li>

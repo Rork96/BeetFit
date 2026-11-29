@@ -164,3 +164,4 @@
 .ob-legal { margin: -6px 0 0; text-align: center; font-size: 11.5px; }
 .ob-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .ob-warn { color: var(--warn); font-size: 13px; margin: 0; }
+.ob-hook { margin: -4px 0 4px; font-size: 15px; line-height: 1.45; color: rgba(241,242,246,.78); }
